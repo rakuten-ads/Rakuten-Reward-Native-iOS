@@ -54,8 +54,11 @@ class RIDTokenProvider: MissionTokenProvider {
 
     func getAccessToken() async throws -> String {
         // 現在の API-C アクセストークンを返します。
-        // ユーザーがログインしていない場合は "" を返します。
-        return yourIDSDK.currentAccessToken ?? ""
+        // ユーザーがログインしていない場合はエラーを throw します。
+        guard let token = yourIDSDK.currentAccessToken, !token.isEmpty else {
+            throw YourAuthError.notLoggedIn
+        }
+        return token
     }
 }
 ```
@@ -81,7 +84,10 @@ class RAETokenProvider: MissionTokenProvider {
     static let shared = RAETokenProvider()
 
     func getAccessToken() async throws -> String {
-        return yourUserSDK.currentAccessToken ?? ""
+        guard let token = yourUserSDK.currentAccessToken, !token.isEmpty else {
+            throw YourAuthError.notLoggedIn
+        }
+        return token
     }
 }
 
@@ -157,14 +163,15 @@ RakutenReward.shared.didUpdateUser = { user in
 
 ```swift
 public protocol MissionTokenProvider {
-    /// 有効なアクセストークンを返します。ユーザーがログインしていない場合は "" を返します。
+    /// 有効なアクセストークンを返します。ユーザーがログインしていない場合はエラーを throw します。
     func getAccessToken() async throws -> String
 }
 ```
 
 SDKはこのメソッドをオンデマンドで呼び出します。実装のポイント：
 - ログイン中は最新の有効なトークンを返す
-- ログインしていない場合は `""` を返す（throwしない）
+- ログインしていない場合やトークンがない場合はエラーを throw する。失敗した呼び出しはSDKにキャッシュされず、次にトークンが必要になった時に再度呼び出されます
+- 空文字列（`""`）は返さない。SDKは空のトークンを throw と同じ失敗として扱います
 - 認証SDKがサポートする場合は、実装内でリフレッシュを処理する
 
 ---
