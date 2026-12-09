@@ -54,8 +54,11 @@ class RIDTokenProvider: MissionTokenProvider {
 
     func getAccessToken() async throws -> String {
         // Return the current API-C access token.
-        // Return "" if the user is not logged in.
-        return yourIDSDK.currentAccessToken ?? ""
+        // Throw an error if the user is not logged in.
+        guard let token = yourIDSDK.currentAccessToken, !token.isEmpty else {
+            throw YourAuthError.notLoggedIn
+        }
+        return token
     }
 }
 ```
@@ -81,7 +84,10 @@ class RAETokenProvider: MissionTokenProvider {
     static let shared = RAETokenProvider()
 
     func getAccessToken() async throws -> String {
-        return yourUserSDK.currentAccessToken ?? ""
+        guard let token = yourUserSDK.currentAccessToken, !token.isEmpty else {
+            throw YourAuthError.notLoggedIn
+        }
+        return token
     }
 }
 
@@ -157,14 +163,15 @@ RakutenReward.shared.didUpdateUser = { user in
 
 ```swift
 public protocol MissionTokenProvider {
-    /// Return a valid access token, or "" if the user is not logged in.
+    /// Return a valid access token. Throw an error if the user is not logged in.
     func getAccessToken() async throws -> String
 }
 ```
 
 The SDK calls this method on demand. Your implementation should:
 - Return the latest, non-expired token when the user is logged in.
-- Return `""` (empty string) when no user is logged in. Do not throw.
+- Throw an error when no user is logged in or no token is available. The SDK does not cache a failed call, so it asks again the next time it needs a token.
+- Never return an empty string. The SDK treats an empty token as a failure, the same as a thrown error.
 - Handle refresh internally if your auth SDK supports it.
 
 ---
