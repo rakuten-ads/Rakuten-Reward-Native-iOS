@@ -4,15 +4,13 @@ For the Objective-C API, see [Objective-C Guide](objective-c.md).
 
 ---
 
-## RakutenReward
+## Handling results and errors
 
-The main entry point for all SDK operations. Access via `RakutenReward.shared`.
+### How errors are reported
 
-### Error handling
+Each API group under [RakutenReward](#rakutenreward) has `… errors` sections that list what its methods return when something goes wrong. Completion handlers run on the main thread.
 
-Each API group below has an **Errors** section under it that lists what its methods return when something goes wrong. Completion handlers run on the main thread.
-
-Methods that report `Result<_, Error>` can fail with the SDK types in [Errors](#errors) as well as two system types:
+Methods that report `Result<_, Error>` can fail with the SDK types in [Error Reference](#error-reference) as well as two system types:
 
 - `URLError` for network failures, such as no internet connection (`.notConnectedToInternet`) or no response within 60 seconds (`.timedOut`). The 60-second limit applies unless you provide your own `customURLSession`.
 - `DecodingError` when the server's response is not in the expected format.
@@ -26,21 +24,31 @@ Match the error with `as?`, for example `error as? RakutenReward.SDKError`.
 | `startSession(...)` | `Result<SDKUser, RewardSDKSessionError>` | `RewardSDKSessionError` |
 | `openLoginPage(_:)` | `LoginPageCompletion` | None. Reported as a value. |
 | `logout(completion:)` | No value | None |
-| `logAction(actionCode:completionHandler:)` | `Result<Void, Error>` | See [Errors: `logAction`](#errors-logaction) |
+| `logAction(actionCode:completionHandler:)` | `Result<Void, Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError`. See [`logAction` errors](#logaction-errors) |
 | `getMissionListWithProgress(completion:)` | `Result<[Mission], Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
-| `getMissionLiteList(completion:)` | `Result<[MissionLite], Error>` | Same as above |
-| `getMissionDetails(actionCode:completion:)` | `Result<Mission, Error>` | Same as above |
-| `getUnclaimedMission(completion:)` | `Result<[UnclaimedItem], Error>` | Same as above |
+| `getMissionLiteList(completion:)` | `Result<[MissionLite], Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
+| `getMissionDetails(actionCode:completion:)` | `Result<Mission, Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
+| `getUnclaimedMission(completion:)` | `Result<[UnclaimedItem], Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
 | `claim(...)` / `UnclaimedItem.claim(completion:)` | `PointClaimScreenEvent` | Reported as an event |
-| `getPointHistory(completion:)` | `Result<PointHistory, Error>` | Same as above |
-| `loadMemberInfoRank(_:)` | `Result<MemberPointRank, Error>` | Same as above |
-| `getLSPointHistory(...)` | `Result<LinkShareItemPointHistory, Error>` | Same as above |
-| `getLSProcessingPoint(...)` | `Result<LinkShareProcessingPoint, Error>` | Same as above |
+| `getPointHistory(completion:)` | `Result<PointHistory, Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
+| `loadMemberInfoRank(_:)` | `Result<MemberPointRank, Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
+| `getLSPointHistory(...)` | `Result<LinkShareItemPointHistory, Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
+| `getLSProcessingPoint(...)` | `Result<LinkShareProcessingPoint, Error>` | `SDKError`, `RPGRequestError`, `URLError`, `DecodingError` |
 | `openPortal(completionHandler:)`, `openSpsPortal(...)` | `Result<Void, SDKError>` | `SDKError` |
 | `requestForConsent(_:)`, `showConsentBanner(_:)` | `RakutenRewardConsentStatus` | None. Reported as a value. |
 | `RewardJS.setupWebView(...completion:)` | `Result<Void, RewardJSError>` | `RewardJSError` |
 
-An empty list or history is a success, not an error. The SDK does not retry or queue failed requests, so your app decides whether to retry. See [Choosing a retry strategy](#choosing-a-retry-strategy).
+An empty list or history is a success, not an error. The SDK does not retry or queue failed requests. See [Retry](#retry).
+
+### Retry
+
+The SDK does not retry or queue failed calls. If a call fails, your app decides whether to call it again.
+
+---
+
+## RakutenReward
+
+The main entry point for all SDK operations. Access via `RakutenReward.shared`.
 
 ### Initialization
 
@@ -50,7 +58,7 @@ An empty list or history is a success, not an error. The SDK does not retry or q
 | `initSdkThirdParty(appCode:)` | Initialize for RakutenAuth (SDK-provided login) |
 | `startSession(appCode:accessToken:tokenType:completion:)` | *(Deprecated)* Start session by passing a token directly |
 
-#### Errors: `startSession`
+#### `startSession` errors
 
 Applies to all `startSession` overloads. The failure type is `RewardSDKSessionError`.
 
@@ -58,11 +66,13 @@ Applies to all `startSession` overloads. The failure type is `RewardSDKSessionEr
 |---|---|
 | App code is invalid | `RewardSDKSessionError.appcodeInvalid` |
 | User has not accepted the Reward terms | `RewardSDKSessionError.userNotConsent` |
-| Any other failure: server rejects the request, server error, unexpected response, no internet, timeout, or the token provider can't supply a token | `RewardSDKSessionError.userNotFound(error)`. `error` holds the cause: `RPGRequestError.badRequest`, `.tokenExpire` or `.serverError`, `URLError`, or `DecodingError`. |
+| Any other failure: server rejects the request, server error, unexpected response, no internet, timeout, or the token provider can't supply a token | `RewardSDKSessionError.userNotFound(error)`. `error` holds the cause: `RPGRequestError.badRequest`, `.tokenExpire` or `.serverError`, `URLError`, `DecodingError`, or (RakutenAuth only) `RewardSDKSessionError.loginRequired` or `.cannotRetrieveSessionToken`. |
 
 After `.userNotConsent`, call `requestForConsent(_:)` to show the consent screen.
 
 `initSdk(appCode:tokenType:tokenProvider:)` and `initSdkThirdParty(appCode:)` do not report errors. Problems with a session show up when you call `startSession` or the next API.
+
+---
 
 ### Authentication
 
@@ -72,7 +82,7 @@ After `.userNotConsent`, call `requestForConsent(_:)` to show the consent screen
 | `isLogin()` | Returns `true` if the user is logged in and the token is valid |
 | `logout(_:)` | Log out and clear the session |
 
-#### Errors: `openLoginPage`
+#### `openLoginPage` errors
 
 The completion receives a [`LoginPageCompletion`](#loginpagecompletion) value.
 
@@ -83,6 +93,8 @@ The completion receives a [`LoginPageCompletion`](#loginpagecompletion) value.
 | Login succeeded | `.logInCompleted` (then call `startSession`) |
 
 `logout(_:)` and `isLogin()` do not report errors.
+
+---
 
 ### Mission APIs
 
@@ -97,7 +109,7 @@ The completion receives a [`LoginPageCompletion`](#loginpagecompletion) value.
 | `claim(unclaimedItem:enableIchibaCallback:completion:)` | Claim with Ichiba deeplink support |
 | `missionList` | Synchronous cache of the last-fetched mission list |
 
-#### Errors: `logAction`
+#### `logAction` errors
 
 The completion receives `Result<Void, Error>`. `.success` means the action was recorded. If it completed a mission, the SDK has already called `didUpdateUnclaimedAchievement` before the completion runs.
 
@@ -116,7 +128,7 @@ The completion receives `Result<Void, Error>`. `.success` means the action was r
 
 `didUpdateUnclaimedAchievement` can be called for the same action that returns `SDKError.missionReachedCap`.
 
-#### Errors: `getMissionListWithProgress`, `getMissionLiteList`, `getUnclaimedMission`
+#### `getMissionListWithProgress`, `getMissionLiteList`, `getUnclaimedMission` errors
 
 | Condition | Error returned |
 |---|---|
@@ -130,7 +142,7 @@ The completion receives `Result<Void, Error>`. `.success` means the action was r
 
 An empty list is a success (`.success([])`), not an error.
 
-#### Errors: `getMissionDetails`
+#### `getMissionDetails` errors
 
 | Condition | Error returned |
 |---|---|
@@ -142,7 +154,7 @@ An empty list is a success (`.success([])`), not an error.
 | Server requires the user's consent | `RPGRequestError.unavailableForLegalReasons` |
 | Server error | `RPGRequestError.serverError` |
 
-#### Errors: `claim`
+#### `claim` errors
 
 Applies to `claim(unclaimedItem:completion:)`, `claim(unclaimedItem:enableIchibaCallback:completion:)` and `UnclaimedItem.claim(completion:)`.
 
@@ -159,7 +171,9 @@ Results are reported through [`PointClaimScreenEvent`](#pointclaimscreenevent). 
 | Server requires the user's consent | `.didFailToClaim(error: RPGRequestError.unavailableForLegalReasons)` |
 | Server error | `.didFailToClaim(error: RPGRequestError.serverError)` |
 
-### Points & User Data
+---
+
+### Points and member data
 
 | Method / Property | Description |
 |---|---|
@@ -169,7 +183,7 @@ Results are reported through [`PointClaimScreenEvent`](#pointclaimscreenevent). 
 | `getLSPointHistory(requestData:offset:limit:completion:)` | Fetch Link Share item point history |
 | `getLSProcessingPoint(requestData:completion:)` | Fetch Link Share processing point total |
 
-#### Errors: `getPointHistory`
+#### `getPointHistory` errors
 
 | Condition | Error returned |
 |---|---|
@@ -183,7 +197,7 @@ Results are reported through [`PointClaimScreenEvent`](#pointclaimscreenevent). 
 
 An empty history is a success (`.success`), not an error.
 
-#### Errors: `loadMemberInfoRank`
+#### `loadMemberInfoRank` errors
 
 This method does not check consent or whether Reward is turned off. The request is always sent to the server.
 
@@ -195,7 +209,7 @@ This method does not check consent or whether Reward is turned off. The request 
 | User has not accepted the Reward terms (reported by the server) | `RPGRequestError.unavailableForLegalReasons` |
 | Server error | `RPGRequestError.serverError` |
 
-#### Errors: `getLSPointHistory`, `getLSProcessingPoint`
+#### `getLSPointHistory`, `getLSProcessingPoint` errors
 
 These methods do not check consent. The request is always sent to the server.
 
@@ -208,6 +222,8 @@ These methods do not check consent. The request is always sent to the server.
 | User has not accepted the Reward terms (reported by the server) | `RPGRequestError.unavailableForLegalReasons` |
 | Server error | `RPGRequestError.serverError` |
 
+---
+
 ### Portals
 
 | Method | Description |
@@ -217,7 +233,7 @@ These methods do not check consent. The request is always sent to the server.
 | `openSpsPortal(rzCookie:deeplink:completionHandler:)` | Open the SPS Portal at a specific destination via deeplink |
 | `openSupportPage(_:)` | Open a help/legal page in the mini browser |
 
-#### Errors: `openPortal`
+#### `openPortal` errors
 
 | Condition | Error returned |
 |---|---|
@@ -228,7 +244,7 @@ These methods do not check consent. The request is always sent to the server.
 
 Success is reported as soon as the portal is shown, not when it is closed.
 
-#### Errors: `openSpsPortal`
+#### `openSpsPortal` errors
 
 Applies to both `openSpsPortal` overloads.
 
@@ -243,6 +259,8 @@ Applies to both `openSpsPortal` overloads.
 | User did not finish SPS registration | `SDKError.spsRegisterUserDidNotFinish` |
 | The portal can't be shown (already open, or no screen to present on) | `SDKError.unexpectedError(message:)` |
 
+---
+
 ### User Consent
 
 | Method | Description |
@@ -250,7 +268,7 @@ Applies to both `openSpsPortal` overloads.
 | `requestForConsent(_:)` | Request user consent (shows dialog if not yet provided) |
 | `showConsentBanner(_:)` | Show consent notification banner |
 
-#### Errors: `requestForConsent`, `showConsentBanner`
+#### `requestForConsent`, `showConsentBanner` errors
 
 These methods report a [`RakutenRewardConsentStatus`](#rakutenrewardconsentstatus) value, not an error.
 
@@ -263,7 +281,12 @@ These methods report a [`RakutenRewardConsentStatus`](#rakutenrewardconsentstatu
 | A consent banner is already showing (`showConsentBanner` only) | `.consentUIAlreadyPresented` |
 | SDK is not online and no consent is pending (for example, before the session starts, after logout, or when Reward is turned off) | The completion is not called |
 
-### Callbacks & Notifications
+
+---
+
+## Callbacks and Properties
+
+### Callbacks
 
 Set these on `RakutenReward.shared` to be told about changes. Set them before you start the session so you do not miss early updates. Unless the table says otherwise, the thread is not guaranteed, so dispatch to the main thread before you update your UI.
 
@@ -534,7 +557,7 @@ Used with Link Share APIs:
 
 ---
 
-## Errors
+## Error Reference
 
 ### RewardJSError
 
@@ -547,22 +570,17 @@ Thrown by `RewardJS.setupWebView`. See [JavaScript Extension](js-extension.md) f
 | `failToCreateCookie(String)` | Cookie creation failed; the associated value is the cookie name |
 | `unknown` | An unexpected error occurred |
 
----
-
 ### RewardSDKSessionError
 
 The failure type of `startSession`.
 
 | Case | Description |
 |---|---|
-| `userNotFound(Error)` | The session could not start. The associated error holds the cause: `RPGRequestError`, `URLError`, `DecodingError`, or an opaque error when the token provider couldn't supply a token. |
+| `userNotFound(Error)` | The session could not start. The associated error holds the cause: `RPGRequestError`, `URLError`, `DecodingError`, `loginRequired` or `cannotRetrieveSessionToken` (RakutenAuth only), or an opaque error when your token provider couldn't supply a token. |
 | `appcodeInvalid` | The app code is invalid |
 | `userNotConsent` | The user has not accepted the Reward terms. Call `requestForConsent(_:)` |
-| `bundleError` | Reserved. Not returned by the current SDK |
-| `loginRequired` | Reserved. Not returned by the current SDK |
-| `invalidTokenType` | Reserved. Not returned by the current SDK |
-| `cannotRetrieveSessionToken` | Reserved. Not returned by the current SDK |
-| `cannotLogOutOnServer` | Reserved. Not returned by the current SDK |
+| `loginRequired` | RakutenAuth only. The user must log in first. Delivered as the cause inside `userNotFound` |
+| `cannotRetrieveSessionToken` | RakutenAuth only. The SDK could not get or renew the session token. Delivered as the cause inside `userNotFound` |
 
 ### RPGRequestError
 
@@ -579,21 +597,18 @@ Returned by network/API calls.
 
 `RakutenReward.SDKError`. Returned by most SDK feature APIs.
 
-| Case | Description | Returned by |
-|---|---|---|
-| `sessionNotInitialized` | The SDK has not been started, or the access token couldn't be obtained | Methods that need a session |
-| `sdkStatusUserNotConsent` | The user has not accepted the Reward terms | Methods that check consent |
-| `featureDisabledByUser` | Reward is turned off (`RewardConfiguration.isUserOptingOut` is `true`) | Methods that check this setting |
-| `sdkStatusNotOnline` | The SDK is not online | `getMissionDetails`, and `claim(unclaimedItem:enableIchibaCallback:completion:)` when the token can't be obtained |
-| `missionReachedCap` | The mission has reached its cap | `logAction` |
-| `unexpectedError(message:)` | The portal could not be shown, for example because it is already open | `openPortal`, `openSpsPortal` |
-| `spsFeatureIsDisabled` | SPS is not enabled for this user | `openSpsPortal` |
-| `onMaintenanceMode` | The SPS service is under maintenance | `openSpsPortal`, `claim` (SPS users) |
-| `spsRegisterUserError` | The SPS registration request failed | `openSpsPortal` |
-| `spsRegisterUserDidNotFinish` | The user left SPS registration unfinished | `openSpsPortal`, `claim` (SPS users) |
-| `noMissionFound` | Reserved. Not returned by the current SDK | None |
-| `noUnclaimedItemFound` | Reserved. Not returned by the current SDK | None |
-| `checkIsSpsUserError` | Reserved. Not returned by the current SDK | None |
+| Case | Description |
+|---|---|
+| `sessionNotInitialized` | The SDK has not been started, or the access token couldn't be obtained |
+| `sdkStatusUserNotConsent` | The user has not accepted the Reward terms |
+| `featureDisabledByUser` | Reward is turned off (`RewardConfiguration.isUserOptingOut` is `true`) |
+| `sdkStatusNotOnline` | The SDK is not online |
+| `missionReachedCap` | The mission has reached its cap |
+| `unexpectedError(message:)` | The portal could not be shown, for example because it is already open |
+| `spsFeatureIsDisabled` | SPS is not enabled for this user |
+| `onMaintenanceMode` | The SPS service is under maintenance |
+| `spsRegisterUserError` | The SPS registration request failed |
+| `spsRegisterUserDidNotFinish` | The user left SPS registration unfinished |
 
 ### URLError and DecodingError
 
@@ -603,21 +618,3 @@ These are system types, not SDK types. They can arrive from any method that talk
 |---|---|
 | `URLError` | A network failure. `.notConnectedToInternet` means there is no connection. `.timedOut` means there was no response within 60 seconds (unless you provide your own `customURLSession`) |
 | `DecodingError` | The server's response was not in the expected format |
-
-### Choosing a retry strategy
-
-The SDK does not retry or queue failed calls for you.
-
-| Error | Retry? | App action |
-|---|---|---|
-| `URLError` `.notConnectedToInternet` | When online | Retry when the connection returns |
-| `URLError` `.timedOut` | Yes, with a cool-down | Retry a limited number of times |
-| `RPGRequestError.serverError` | Yes, with a cool-down | Retry a limited number of times |
-| `DecodingError` | Limited, with a cool-down | Log it and retry a few times |
-| `RPGRequestError.badRequest` | No | Fix the request, for example the action code |
-| `RPGRequestError.tokenExpire` | After refreshing login | Refresh the user's login, then call again once. Do not retry in a loop |
-| `RPGRequestError.unavailableForLegalReasons`, `SDKError.sdkStatusUserNotConsent` | After consent | Show the consent flow with `requestForConsent(_:)` |
-| `SDKError.sessionNotInitialized` | After fixing | Start the session, and check your token provider |
-| `SDKError.sdkStatusNotOnline` | When the SDK is online | Wait for status `.online` |
-| `SDKError.featureDisabledByUser` | No | Reward is turned off for this user |
-| `SDKError.missionReachedCap` | No | Stop sending that action code |
