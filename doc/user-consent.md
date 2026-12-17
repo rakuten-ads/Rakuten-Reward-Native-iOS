@@ -99,6 +99,12 @@ RakutenReward.shared.didDismissConsentUI = {
 
 ---
 
+## Moving from the Mission SDK to SaaS
+
+SaaS keeps its own consent record, separate from the Mission SDK's. If your app already handles Mission user consent, you don't need to change your code. A user who accepted consent in the Mission SDK may be asked to accept again when your app moves to SaaS. The SDK reports this the same way: the status becomes `.userNotConsent`, and you handle it with `requestForConsent` as before.
+
+---
+
 ## Testing
 
 To test consent flows in development, contact the Reward SDK team to whitelist your test account Easy IDs.

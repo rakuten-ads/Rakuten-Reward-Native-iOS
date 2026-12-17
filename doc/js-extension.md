@@ -18,7 +18,27 @@ For the JavaScript side of the integration, see the [Rakuten Reward JS library](
 
 ## iOS Setup
 
-Create your `WKWebView` first, then call `setupWebView` before loading any content:
+Create your `WKWebView` first, then call `setupWebView` before loading any content.
+
+### Async/await (recommended)
+
+```swift
+let webView = WKWebView(frame: .zero)
+
+do {
+    try await RewardJS.shared.setupWebView(
+        appcode: "YOUR_APP_CODE",
+        domain: "yourdomain.com",
+        webview: webView
+    )
+    // Setup succeeded — load your content
+    webView.load(URLRequest(url: yourURL))
+} catch {
+    // RewardJSError
+}
+```
+
+### Completion handler
 
 ```swift
 let webView = WKWebView(frame: .zero)
@@ -45,7 +65,7 @@ RewardJS.shared.setupWebView(
 | `appcode` | Your application key from the Rakuten Reward Developer Portal |
 | `domain` | The domain of the web page that implements the JS extension |
 | `webview` | The `WKWebView` instance to configure |
-| `completion` | Callback returning `Result<Void, RewardJSError>` on the main thread |
+| `completion` | *(non-async API only)* Called with `.success` or `.failure(RewardJSError)` on the main thread |
 
 ### RewardJSError
 
@@ -53,8 +73,7 @@ RewardJS.shared.setupWebView(
 |---|---|
 | `invalidAppcode` | The app code is empty or invalid |
 | `failToGetTimeInterval` | Could not generate a cookie expiry time |
-| `failToCreateCookie` | Cookie creation failed |
-| `failToEncodeAppcode` | App code percent-encoding failed |
+| `failToCreateCookie(String)` | Cookie creation failed; the associated value is the cookie name |
 | `unknown` | An unexpected error occurred |
 
 ---

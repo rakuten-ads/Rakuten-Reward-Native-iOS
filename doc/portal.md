@@ -69,13 +69,13 @@ RakutenReward.shared.openSpsPortal(rzCookie: yourRzCookie) { result in
 }
 ```
 
-The `rzCookie` value is required from v8.5.0 onwards. Set it via:
+`openSpsPortal(rzCookie:)` always needs the user's rz cookie (required from v8.5.0). You can set it once with `RewardConfiguration.rzCookie`:
 
 ```swift
 RewardConfiguration.rzCookie = "your_rz_cookie_value"
 ```
 
-Then pass the same value to `openSpsPortal(rzCookie:)`.
+Then pass that value each time: `openSpsPortal(rzCookie: RewardConfiguration.rzCookie ?? "")`. If you pass a value, the SDK also remembers it.
 
 ---
 

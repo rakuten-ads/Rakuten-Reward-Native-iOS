@@ -28,18 +28,15 @@ class RIDTokenProvider: MissionTokenProvider {
     static let shared = RIDTokenProvider()
 
     func getAccessToken() async throws -> String {
-        // 現在の有効なトークンを返します。ログインしていない場合はエラーを throw します
-        guard let token = yourAuthSystem.currentToken, !token.isEmpty else {
-            throw YourAuthError.notLoggedIn
-        }
-        return token
+        // 現在の有効なトークンを返します。ログインしていない場合は "" を返します
+        return yourAuthSystem.currentToken ?? ""
     }
 }
 ```
 
 実装のポイント：
 - **ログイン中：** 有効な期限内のトークンを返す
-- **未ログイン：** エラーを throw する。`""` は返さない（空文字列は失敗として扱われます）
+- **未ログイン：** `""` を返す（throw しない）
 - **トークンリフレッシュ：** 認証 SDK がサポートする場合は、このメソッド内でリフレッシュを処理する
 
 ### ステップ 2 — `startSession` を `initSdk` に置き換える

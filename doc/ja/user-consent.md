@@ -95,6 +95,12 @@ RakutenReward.shared.didDismissConsentUI = {
 
 ---
 
+## Mission SDK から SaaS への移行
+
+SaaS は、Mission SDK とは別に独自の同意情報を保持します。すでに Mission のユーザー同意に対応している場合、コードの変更は不要です。Mission SDK で同意したユーザーでも、アプリを SaaS に移行した際に、もう一度同意を求められる場合があります。SDK からの通知は同じです。ステータスが `.userNotConsent` になるので、これまでどおり `requestForConsent` で対応してください。
+
+---
+
 ## テスト
 
 開発段階でこの機能をテストするには、テストアカウントの Easy ID を Reward SDK チームに提供してホワイトリスト登録を依頼してください。

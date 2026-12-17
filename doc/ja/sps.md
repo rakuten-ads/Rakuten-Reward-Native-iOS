@@ -6,8 +6,20 @@ Super Point Screen（SPS）は広告ベースのオプション機能で、ユ�
 
 ## 前提条件
 
-- SPS 機能は **SPS チームによるアプリへの有効化** が必要です。連携を始める前にご連絡ください。
+- SPS 機能は **アプリで有効化** する必要があります。連携を始める前に SDK チーム（DU）にご連絡ください。
 - Reward SDK 7.0.0 以上が必要です。
+
+---
+
+## 既存の Mission SDK アプリ
+
+すでに Mission SDK を使用しているアプリを SaaS に移行する場合は、現在アプリで使用している SDK のバージョンを SDK チーム（DU）にお知らせください。バージョンが 7.x 以上の場合は、こちら側で変更を行います。アプリ側の変更は不要です。
+
+SaaS は独自のユーザー同意情報を保持するため、Mission SDK で同意したユーザーでも、もう一度同意を求められる場合があります。[Mission SDK から SaaS への移行](user-consent.md#mission-sdk-から-saas-への移行) を参照してください。
+
+既存のユーザーを SPS ユーザーに変換するには、SDK チーム（DU）にリクエストを送ってください。
+
+SPS に関するその他の回答は [FAQ](faq.md#spssuper-point-screen) にあります。
 
 ---
 
@@ -83,15 +95,25 @@ RakutenReward.shared.openSpsPortal(rzCookie: yourRzCookie) { result in
 }
 ```
 
-`rzCookie` パラメータは v8.5.0 から必須です。一元管理する場合：
+`openSpsPortal(rzCookie:)` には、常にユーザーの rz クッキーが必要です（v8.5.0 以降必須）。`RewardConfiguration.rzCookie` に一度設定しておき、その値を毎回渡すこともできます：
 
 ```swift
 RewardConfiguration.rzCookie = "your_rz_cookie"
+
+RakutenReward.shared.openSpsPortal(rzCookie: RewardConfiguration.rzCookie ?? "") { result in
+    // ...
+}
 ```
+
+値を渡すと、SDK はその値も保持します。
 
 ### SPS 非会員の場合
 
 ログインしているユーザーが SPS 会員でない場合、メインポータルの前に登録画面が表示されます。ユーザーはその画面から登録できます。
+
+### SPS のフロー
+
+登録画面を含む SPS のフロー全体については、[SPS フローのドキュメント](https://confluence.rakuten-it.com/confluence/x/fC9xoQE) を参照してください。
 
 ---
 

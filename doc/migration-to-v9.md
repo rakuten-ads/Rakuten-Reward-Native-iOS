@@ -28,18 +28,15 @@ class RIDTokenProvider: MissionTokenProvider {
     static let shared = RIDTokenProvider()
 
     func getAccessToken() async throws -> String {
-        // Return the current valid token, or throw if not logged in
-        guard let token = yourAuthSystem.currentToken, !token.isEmpty else {
-            throw YourAuthError.notLoggedIn
-        }
-        return token
+        // Return the current valid token, or "" if not logged in
+        return yourAuthSystem.currentToken ?? ""
     }
 }
 ```
 
 Key rules for your implementation:
 - **Logged in:** return a valid, non-expired token.
-- **Not logged in:** throw an error. Do not return `""` (an empty string is treated as a failure).
+- **Not logged in:** return `""` (empty string). Do not throw.
 - **Token refresh:** handle refresh logic inside this method if your auth SDK supports it.
 
 ### Step 2 — Replace `startSession` with `initSdk`

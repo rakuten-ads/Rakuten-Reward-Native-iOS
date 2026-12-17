@@ -8,8 +8,20 @@ Super Point Screen (SPS) is an ad-based feature that lets users earn SPS points 
 
 ## Prerequisites
 
-- The SPS feature must be **enabled for your application** by the SPS team. Contact them before starting integration.
+- The SPS feature must be **enabled for your application**. Contact the SDK team (DU) before starting integration.
 - Requires Reward SDK 7.0.0 or later.
+
+---
+
+## Existing Mission SDK Apps
+
+If your app already uses the Mission SDK and is moving to SaaS, tell the SDK team (DU) which SDK version your app uses now. If it is 7.x or above, we make a change on our side. Your app doesn't need to change.
+
+SaaS keeps its own user consent, so a user who accepted consent in the Mission SDK may be asked again. See [Moving from the Mission SDK to SaaS](user-consent.md#moving-from-the-mission-sdk-to-saas).
+
+To convert existing users to SPS users, raise a request to the SDK team (DU).
+
+More answers about SPS are in the [FAQ](faq.md#sps-super-point-screen).
 
 ---
 
@@ -85,11 +97,17 @@ RakutenReward.shared.openSpsPortal(rzCookie: yourRzCookie) { result in
 }
 ```
 
-The `rzCookie` parameter is mandatory from v8.5.0. You can set it centrally:
+`openSpsPortal(rzCookie:)` always needs the user's rz cookie (required from v8.5.0). You can set it once with `RewardConfiguration.rzCookie` and pass that value each time:
 
 ```swift
 RewardConfiguration.rzCookie = "your_rz_cookie"
+
+RakutenReward.shared.openSpsPortal(rzCookie: RewardConfiguration.rzCookie ?? "") { result in
+    // ...
+}
 ```
+
+If you pass a value, the SDK also remembers it.
 
 <img src="images/spshomescreen.png" alt="SPS home screen" width="250"> <img src="images/missionscreen.png" alt="Mission screen" width="250">
 
@@ -98,6 +116,10 @@ RewardConfiguration.rzCookie = "your_rz_cookie"
 If the logged-in user is not yet an SPS member, a registration screen is displayed before the main portal. The user can register from that screen.
 
 <img src="images/registrationscreen.png" alt="SPS registration screen" width="250">
+
+### SPS Flow
+
+For the full SPS flow, including the registration screen, see the [SPS flow documentation](https://confluence.rakuten-it.com/confluence/x/fC9xoQE).
 
 ---
 

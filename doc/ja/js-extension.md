@@ -18,7 +18,27 @@ JavaScript 側の実装については、[Rakuten Reward JS ライブラリ](htt
 
 ## iOS 側のセットアップ
 
-最初に `WKWebView` を作成し、コンテンツを読み込む前に `setupWebView` を呼び出してください：
+最初に `WKWebView` を作成し、コンテンツを読み込む前に `setupWebView` を呼び出してください。
+
+### async/await（推奨）
+
+```swift
+let webView = WKWebView(frame: .zero)
+
+do {
+    try await RewardJS.shared.setupWebView(
+        appcode: "YOUR_APP_CODE",
+        domain: "yourdomain.com",
+        webview: webView
+    )
+    // セットアップ成功 — コンテンツを読み込む
+    webView.load(URLRequest(url: yourURL))
+} catch {
+    // RewardJSError
+}
+```
+
+### コールバック
 
 ```swift
 let webView = WKWebView(frame: .zero)
@@ -45,7 +65,7 @@ RewardJS.shared.setupWebView(
 | `appcode` | 楽天リワード SDK 開発者ポータルのアプリケーションキー |
 | `domain` | JS 拡張機能が実装されている Web ページのドメイン |
 | `webview` | 設定対象の `WKWebView` インスタンス |
-| `completion` | メインスレッドで `Result<Void, RewardJSError>` を返すコールバック |
+| `completion` | *（非同期 API 以外のみ）* メインスレッドで `.success` または `.failure(RewardJSError)` を返すコールバック |
 
 ### RewardJSError
 
@@ -53,8 +73,7 @@ RewardJS.shared.setupWebView(
 |---|---|
 | `invalidAppcode` | アプリコードが空または無効 |
 | `failToGetTimeInterval` | クッキーの有効期限を生成できなかった |
-| `failToCreateCookie` | クッキーの作成に失敗した |
-| `failToEncodeAppcode` | アプリコードのパーセントエンコードに失敗した |
+| `failToCreateCookie(String)` | クッキーの作成に失敗した（関連値はクッキー名） |
 | `unknown` | 予期しないエラーが発生した |
 
 ---

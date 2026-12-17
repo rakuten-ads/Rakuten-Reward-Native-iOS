@@ -1,6 +1,5 @@
 # Changelog
 
----
 ## 9.3.1
 **Released:** 2026-09-17 · Xcode 26.3 · Swift 6.x · iOS 14+
 
@@ -9,7 +8,7 @@
 ---
 
 ## 9.3.0
-**Released:** 2026-08-24 · Xcode 26.2 · Swift 6.x · iOS 14+
+**Released:** 2026-08-24 · Xcode 26.3 · Swift 6.x · iOS 14+
 
 - **New:** Optional AdMob interstitial ad support via the `RakutenRewardAdMob` pod. An interstitial ad is shown automatically after a user earns SPS points. See the [AdMob Integration Guide](admob.md).
 - Remove RAE APIs
