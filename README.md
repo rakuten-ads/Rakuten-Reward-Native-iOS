@@ -14,10 +14,10 @@ The Rakuten Reward Native SDK lets your iOS app use Rakuten Reward mission featu
 
 | Requirement | Value |
 |---|---|
-| Xcode | 26.3 or later |
+| Xcode | 26.2 or later |
 | Swift | 6.x |
 | iOS Deployment Target | 14.0 or later |
-| SDK Version | 9.3.1 |
+| SDK Version | 9.3.0 |
 
 ### Version Compatibility
 
@@ -44,7 +44,7 @@ source 'https://github.com/CocoaPods/Specs.git'
 source 'https://github.com/rakuten-ads/Rakuten-Reward-Native-iOS.git'
 
 target 'YourApp' do
-  pod 'RakutenRewardNativeSDK', '9.3.1'
+  pod 'RakutenRewardNativeSDK', '9.3.0'
 end
 ```
 
@@ -54,10 +54,26 @@ end
 dependencies: [
     .package(
         url: "https://github.com/rakuten-ads/Rakuten-Reward-Native-iOS-SPM",
-        .exact("9.3.1")
+        .exact("9.3.0")
     ),
 ]
 ```
+
+### Carthage
+
+Add to your `Cartfile`:
+
+```
+binary "https://raw.githubusercontent.com/rakuten-ads/Rakuten-Reward-Native-iOS/master/CarthageSpec.json" == 9.3.0
+```
+
+Then update and embed the framework:
+
+```bash
+carthage update --platform ios --use-xcframeworks
+```
+
+Drag the built `XCFramework` from `Carthage/Build/` into the **Frameworks, Libraries, and Embedded Content** section of your target.
 
 ---
 
@@ -93,6 +109,7 @@ See [Authentication & Initialization](doc/authentication.md) for a full setup gu
 | Look up a specific API | [API Reference (Swift)](doc/api-reference.md) |
 | Use the SDK from Objective-C | [Objective-C Guide](doc/objective-c.md) |
 | Upgrade from an earlier version | [Migration to v9](doc/migration-to-v9.md) |
+| Find answers to common questions | [FAQ](doc/faq.md) |
 | See what changed in each release | [Changelog](doc/changelog.md) |
 
 ---
